@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>ジャルゴ    jalgo</title>
+  <style>
+    #enemy-area, #player-area {
+  display: flex;
+  gap: 0.9cm;
+  margin-bottom: 20px;
+}
+
+.card {
+  width: 60px;
+  height: 90px;
+  border-radius: 8px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 22px;
+  font-weight: bold;
+  cursor: pointer;
+  user-select: none;
+}
+
+.black {
+  background: #222;
+  color: white;
+}
+
+.white {
+  background: #eee;
+  color: black;
+}
+
+.back {
+  background: #000000;
+  color: #ffffff;
+}
+.bangou, .num {
+  width: 4cm;
+  position: static;
+}
+
+  </style>
+</head>
+<body>
+  <h1>ジャルゴ      jalgo</h1>
+
+  <h2>敵のカード</h2>
+  <div id="enemy-area"></div>
+
+  <h2>あなたのカード</h2>
+  <div id="player-area"></div>
+
+  <h2>推理</h2>
+  <div id="guess-area">
+    <input id="guess-index" type="number" min="1" max="7" placeholder="そのカードは左から何枚目？？" class="bangou">
+    <input id="guess-number" type="number" min="0" max="11" placeholder="数字" class="num">
+    <select id="guess-color">
+      <option value="black">黒（＋）</option>
+      <option value="white">白（−）</option>
+    </select>
+    <button id="guess-btn">推理する</button>
+  </div>
+
+  <div id="message"></div>
+
+  <script>
+    // デッキ作成
+// デッキ作成
+const deck = [];
+for (let n = 0; n <= 50; n++) {
+  deck.push({ num: n, color: "black" });
+  deck.push({ num: n, color: "white" });
+}
+
+// シャッフル
+function shuffle(array) {
+  for (let i = array.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [array[i], array[j]] = [array[j], array[i]];
+  }
+}
+shuffle(deck);
+
+// 配る
+const player = deck.splice(0, 10);
+const enemy = deck.splice(0, 9);
+
+// 並び替え
+function sortAlgo(cards) {
+  cards.sort((a, b) => {
+    if (a.num !== b.num) return a.num - b.num;
+    return a.color === "black" ? -1 : 1;
+  });
+}
+sortAlgo(player);
+sortAlgo(enemy);
+
+// 表示
+const enemyArea = document.getElementById("enemy-area");
+const playerArea = document.getElementById("player-area");
+const message = document.getElementById("message");
+const guessBtn = document.getElementById("guess-btn");
+
+let canGuess = false; // 推理できるかどうか
+
+function render(showEnemy = false) {
+  enemyArea.innerHTML = "";
+  enemy.forEach((c) => {
+    const div = document.createElement("div");
+    if (showEnemy) {
+      div.className = `card ${c.color}`;
+      div.textContent = c.num;
+    } else {
+      div.className = "card back";
+      div.textContent = "？";
+    }
+    enemyArea.appendChild(div);
+  });
+
+  playerArea.innerHTML = "";
+  player.forEach((c) => {
+    const div = document.createElement("div");
+    div.className = `card ${c.color}`;
+    div.textContent = c.num;
+    playerArea.appendChild(div);
+  });
+}
+
+// 最初は敵カードを5秒だけ見せる
+render(true);
+message.textContent = "敵のカードを5秒だけ見せます…";
+guessBtn.disabled = true;
+
+// 5秒後に裏返す
+setTimeout(() => {
+  render(false);
+  message.textContent = "20秒後に推理できるようになります。";
+
+  // さらに20秒後に推理可能
+  setTimeout(() => {
+    canGuess = true;
+    guessBtn.disabled = false;
+    message.textContent = "推理できます！";
+  }, 15000);
+
+}, 9300);
+
+
+// 推理処理
+guessBtn.addEventListener("click", () => {
+  if (!canGuess) {
+    message.textContent = "まだ推理できません。";
+    return;
+  }
+
+  const index = Number(document.getElementById("guess-index").value) - 1;
+  const num = Number(document.getElementById("guess-number").value);
+  const color = document.getElementById("guess-color").value;
+
+  if (!enemy[index]) {
+    message.textContent = "その位置にはカードがありません。";
+    return;
+  }
+
+  const card = enemy[index];
+
+  if (card.num === num && card.color === color) {
+    message.textContent = "正解！カードを公開して取り除きます。";
+    enemy.splice(index, 1);
+  } else {
+    message.textContent = "不正解…";
+  }
+
+  // 勝敗判定
+  if (enemy.length === 0) {
+    message.textContent = "勝ち！敵のカードをすべて当てました！";
+    guessBtn.disabled = true;
+  }
+
+  render(false);
+});
+</script>
+</body>
+</html>
