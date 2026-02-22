@@ -131,13 +131,13 @@ function render(showEnemy = false) {
 
 // 最初は敵カードを5秒だけ見せる
 render(true);
-message.textContent = "敵のカードを5秒だけ見せます…";
+message.textContent = "敵のカードを9.3秒だけ見せます…";
 guessBtn.disabled = true;
 
 // 5秒後に裏返す
 setTimeout(() => {
   render(false);
-  message.textContent = "20秒後に推理できるようになります。";
+  message.textContent = "15秒後に推理できるようになります。";
 
   // さらに20秒後に推理可能
   setTimeout(() => {
